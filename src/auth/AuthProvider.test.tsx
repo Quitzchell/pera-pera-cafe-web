@@ -36,6 +36,31 @@ describe('AuthProvider', () => {
     expect(new Headers(logout?.[1]?.headers).get('X-CSRF-Token')).toBe('csrf-1');
   });
 
+  it('stays signed in and says so when the server cannot sign out', async () => {
+    mockFetch({ ...signedIn, 'POST /auth/logout': () => apiError(500, 'Boom') });
+    const router = renderApp('/');
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Sign out' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "Couldn't sign out, so you're still signed in. Try again.",
+    );
+    expect(router.state.location.pathname).toBe('/');
+    expect(screen.queryByRole('heading', { name: 'Sign in' })).not.toBeInTheDocument();
+  });
+
+  it('signs out when the session had already ended', async () => {
+    mockFetch({ ...signedIn, 'POST /auth/logout': () => apiError(401, 'Not signed in') });
+    const router = renderApp('/');
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Sign out' }));
+
+    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/sign-in');
+  });
+
   it('saves a settings change through the API', async () => {
     const patches: unknown[] = [];
     mockFetch({

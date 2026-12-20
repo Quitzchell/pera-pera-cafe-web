@@ -278,9 +278,18 @@ export function Users() {
         destructive
         pending={busyId !== null}
         onConfirm={() => toDelete && void confirmDelete(toDelete)}
-        onCancel={() => setToDelete(null)}
+        onCancel={() => {
+          setToDelete(null);
+          setActionError(null);
+        }}
       >
-        This permanently removes {toDelete?.username} and all of their progress.
+        <p>This permanently removes {toDelete?.username} and all of their progress.</p>
+        {/* The page behind the modal is hidden, so a failed delete must show its error here. */}
+        {actionError ? (
+          <div className="mt-3">
+            <ErrorMessage error={actionError} />
+          </div>
+        ) : null}
       </ConfirmDialog>
     </div>
   );
