@@ -225,6 +225,23 @@ describe('Users', () => {
     expect(screen.getByText('kenji', { exact: true })).toBeInTheDocument();
   });
 
+  it('shows a failed delete inside the dialog and clears it on cancel', async () => {
+    renderUsers({ 'DELETE /admin/users/u2': () => apiError(409, 'kenji has an open round') });
+    const user = await openActions('kenji');
+
+    await user.click(within(row('kenji')).getByRole('button', { name: 'Delete' }));
+    const dialog = screen.getByRole('dialog', { name: 'Delete kenji?' });
+    await user.click(within(dialog).getByRole('button', { name: 'Delete user' }));
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('kenji has an open round');
+    expect(within(dialog).getByRole('button', { name: 'Delete user' })).toBeEnabled();
+
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByText('kenji', { exact: true })).toBeInTheDocument();
+  });
+
   it('deletes a user once confirmed', async () => {
     const deleteUser = vi.fn(() => new Response(null, { status: 204 }));
     renderUsers({ 'DELETE /admin/users/u2': deleteUser });

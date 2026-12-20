@@ -8,8 +8,9 @@ import {
   type JlptLevel,
   type Settings as SettingsData,
 } from '@/api/types';
-import { useAuth, useSignedIn } from '@/auth/useAuth';
+import { useSignedIn } from '@/auth/useAuth';
 import { ErrorMessage } from '@/components/ErrorState';
+import { SignOutButton } from '@/components/SignOutButton';
 import { Button } from '@/components/ui/button';
 import { checkboxClass } from '@/components/ui/input';
 import { FORM_EXAMPLES, FORM_LABELS, FORMS_BY_LEVEL } from '@/lib/labels';
@@ -44,7 +45,6 @@ type SaveState = 'idle' | 'saving' | 'saved';
 
 export function Settings() {
   const { user, settings, updateSettings } = useSignedIn();
-  const { signOut } = useAuth();
   const [draft, setDraft] = useState<SettingsData>(settings);
   const [saveState, setSaveState] = useState<SaveState>('idle');
   const [error, setError] = useState<unknown>(null);
@@ -250,9 +250,7 @@ export function Settings() {
           Account
         </h2>
         <p>Signed in as {user.username}</p>
-        <Button type="button" onClick={() => void signOut()}>
-          Sign out
-        </Button>
+        <SignOutButton />
       </section>
 
       <div

@@ -71,13 +71,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setState({ status: 'signedIn', user, settings });
   }, []);
 
+  // The session cookie only ends on the server, so a failed logout keeps the user signed in
+  // (a 401 still signs out, through the unauthorized handler).
   const signOut = useCallback(async () => {
-    try {
-      await authApi.logout();
-    } finally {
-      setCsrfToken(null);
-      setState({ status: 'signedOut' });
-    }
+    await authApi.logout();
+    setCsrfToken(null);
+    setState({ status: 'signedOut' });
   }, []);
 
   const updateSettings = useCallback(async (changes: Partial<Settings>) => {

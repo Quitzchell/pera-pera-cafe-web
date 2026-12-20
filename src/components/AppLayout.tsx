@@ -2,9 +2,9 @@ import { ChartColumn, House, Settings, ShieldCheck, type LucideIcon } from 'luci
 import { Suspense, useEffect, useRef } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 
-import { useAuth, useSignedIn } from '@/auth/useAuth';
+import { useSignedIn } from '@/auth/useAuth';
 import { Loading } from '@/components/Loading';
-import { Button } from '@/components/ui/button';
+import { SignOutButton } from '@/components/SignOutButton';
 import { cn } from '@/lib/utils';
 
 interface NavTarget {
@@ -24,8 +24,6 @@ function useNavTargets(): NavTarget[] {
 }
 
 function TopNav() {
-  const { signOut } = useAuth();
-
   return (
     <header className="hidden border-b sm:block">
       <div className="mx-auto flex max-w-3xl items-center gap-1 px-4 py-1">
@@ -51,13 +49,7 @@ function TopNav() {
             </NavLink>
           ))}
         </nav>
-        <Button
-          variant="ghost"
-          className="text-muted-foreground ml-auto"
-          onClick={() => void signOut()}
-        >
-          Sign out
-        </Button>
+        <SignOutButton variant="ghost" className="text-muted-foreground ml-auto" />
       </div>
     </header>
   );
